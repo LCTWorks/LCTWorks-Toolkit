@@ -30,11 +30,6 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
-    <!--  Controls  -->
-    <Style x:Key="ItemsContentDialogPrimaryButtonStyle"
-           BasedOn="{StaticResource DefaultButtonStyle}"
-           TargetType="Button" />
-
     <!--  System default overrides  -->
     <StaticResource x:Key="ContentControlThemeFontFamily"
                     ResourceKey="SmoothRegularFontFamily" />
@@ -342,6 +337,10 @@
         <Setter Property="VerticalAlignment"
                 Value="Center" />
     </Style>
+
+    <Style x:Key="ItemsContentDialogPrimaryButtonStyle"
+           BasedOn="{StaticResource SmoothContentDialogAccentButtonStyle}"
+           TargetType="Button" />
     <Style x:Key="SmoothHorizontalSeparatorRectangleStyle"
            TargetType="Rectangle">
         <Setter Property="Fill"
@@ -694,24 +693,9 @@
                             </VisualStateGroup>
                             <VisualStateGroup x:Name="DefaultButtonStates">
                                 <VisualState x:Name="NoDefaultButton" />
-                                <VisualState x:Name="PrimaryAsDefaultButton">
-                                    <VisualState.Setters>
-                                        <Setter Target="PrimaryButton.Style"
-                                                Value="{StaticResource SmoothContentDialogAccentButtonStyle}" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="SecondaryAsDefaultButton">
-                                    <VisualState.Setters>
-                                        <Setter Target="SecondaryButton.Style"
-                                                Value="{StaticResource SmoothContentDialogAccentButtonStyle}" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="CloseAsDefaultButton">
-                                    <VisualState.Setters>
-                                        <Setter Target="CloseButton.Style"
-                                                Value="{StaticResource SmoothContentDialogAccentButtonStyle}" />
-                                    </VisualState.Setters>
-                                </VisualState>
+                                <VisualState x:Name="PrimaryAsDefaultButton" />
+                                <VisualState x:Name="SecondaryAsDefaultButton" />
+                                <VisualState x:Name="CloseAsDefaultButton" />
                             </VisualStateGroup>
                             <VisualStateGroup x:Name="DialogBorderStates">
                                 <VisualState x:Name="NoBorder" />
