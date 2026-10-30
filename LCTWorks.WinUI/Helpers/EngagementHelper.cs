@@ -1,5 +1,4 @@
-﻿using LCTWorks.WinUI.Extensions;
-using Microsoft.UI.Xaml;
+﻿using LCTWorks.WinUI.Store.Internal;
 using System;
 using System.Threading.Tasks;
 using Windows.Services.Store;
@@ -8,19 +7,21 @@ namespace LCTWorks.WinUI.Helpers;
 
 public static class EngagementHelper
 {
-    private static StoreContext? _context;
-
+    /// <summary>
+    /// Time left in the app's Store trial, or null if the app isn't in an active trial.
+    /// For Free/Trial/Pro decisions use <see cref="Store.IStoreService"/> instead, which also works offline.
+    /// </summary>
     public static async Task<TimeSpan?> GetRemainingTrialTimeAsync()
     {
-        var context = GetStoreContext();
+        var context = StoreContextProvider.GetContext(out _);
         if (context != null)
         {
             try
             {
-                var appLicense = await _context?.GetAppLicenseAsync();
+                var appLicense = await context.GetAppLicenseAsync();
 
-                return appLicense.IsActive && appLicense.IsTrial
-                    ? DateTimeOffset.Now - appLicense.ExpirationDate
+                return appLicense is { IsActive: true, IsTrial: true }
+                    ? appLicense.ExpirationDate - DateTimeOffset.Now
                     : null;
             }
             catch
@@ -40,7 +41,7 @@ public static class EngagementHelper
 
     public static async Task<StoreRateAndReviewStatus> LaunchRateAndReviewAsync()
     {
-        var context = GetStoreContext();
+        var context = StoreContextProvider.GetContextForDialogs(out _);
         if (context != null)
         {
             try
@@ -53,30 +54,5 @@ public static class EngagementHelper
             }
         }
         return StoreRateAndReviewStatus.Error;
-    }
-
-    private static StoreContext? GetStoreContext()
-    {
-        if (_context != null)
-        {
-            return _context;
-        }
-        try
-        {
-            var exApp = Application.Current.AsAppExtended();
-            if (exApp == null || exApp.MainWindow == null)
-            {
-                return null;
-            }
-            //This here, throws a Win32 Unknown exception. No idea why.
-            var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(exApp.MainWindow);
-            var storeContext = StoreContext.GetDefault();
-            WinRT.Interop.InitializeWithWindow.Initialize(storeContext, hWnd);
-            return _context = storeContext;
-        }
-        catch (Exception)
-        {
-            return default;
-        }
     }
 }
