@@ -15,6 +15,12 @@ name: Release NuGet packages
 # When everything succeeds, Directory.Packages.props is updated with the newly released internal versions,
 # committed to the branch the workflow ran on, and that commit is tagged. If that branch isn't the default
 # branch (i.e. a release/* branch), a PR back to the default branch is opened automatically.
+#
+# Publishing uses nuget.org Trusted Publishing (OIDC) instead of a stored API key. Setup:
+#   - Repo secret NUGET_USER = the nuget.org profile name (not email) of the user who CREATED the policy, not the org that owns it.
+#   - nuget.org > Trusted Publishing policy: Repository Owner = LCTWorks, Repository = LCTWorks-Toolkit,
+#     Workflow File = pack-and-publish.yml. nuget.org matches the workflow that runs the login step
+#     (the reusable one), not this caller (NuGet/NuGetGallery#11000).
 
 on:
   push:
@@ -168,8 +174,11 @@ jobs:
       ProjectName: "LCTWorks.Core/LCTWorks.Core.csproj"
       PackageId: "LCTWorks.Core"
       Version: ${{ needs.plan.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   # ──────────────────────────────────────────────
   # Tier 1 — LCTWorks.Telemetry / LCTWorks.Web (depend on Core)
@@ -184,8 +193,11 @@ jobs:
       PackageId: "LCTWorks.Telemetry"
       Version: ${{ needs.plan.outputs.version }}
       DependencyVersions: ${{ needs.plan.outputs.telemetry_deps }}
+    permissions:
+      contents: read
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   web:
     needs: [plan, core]
@@ -196,8 +208,11 @@ jobs:
       PackageId: "LCTWorks.Web"
       Version: ${{ needs.plan.outputs.version }}
       DependencyVersions: ${{ needs.plan.outputs.web_deps }}
+    permissions:
+      contents: read
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   # ──────────────────────────────────────────────
   # Tier 2 — LCTWorks.WinUI (depends on Core + Telemetry)
@@ -213,8 +228,11 @@ jobs:
       DependencyVersions: ${{ needs.plan.outputs.winui_deps }}
       Runner: "windows-latest"
       UseMSBuild: true
+    permissions:
+      contents: read
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   # ──────────────────────────────────────────────
   # Commit the new internal versions to Directory.Packages.props and tag that commit.

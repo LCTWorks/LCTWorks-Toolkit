@@ -45,6 +45,13 @@ public interface IStoreService
     Task<StorePrice?> GetProPriceAsync(bool refresh = false);
 
     /// <summary>
+    /// Gets the formatted Pro subscription price asynchronously.
+    /// </summary>
+    /// <param name="refresh">Whether to refresh the cached price.</param>
+    /// <returns>The formatted Pro subscription price, or <see langword="null"/> if it is unavailable.</returns>
+    Task<string?> GetProPriceStringAsync(bool refresh = false);
+
+    /// <summary>
     /// Hooks up license/network change notifications and performs the first refresh.
     /// Safe to call more than once.
     /// </summary>
