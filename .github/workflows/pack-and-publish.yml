@@ -33,7 +33,8 @@ on:
         type: boolean
         default: false
     secrets:
-      NUGET_API_KEY:
+      # nuget.org profile name (not the email) of the account that owns the Trusted Publishing policy.
+      NUGET_USER:
         required: true
 
 env:
@@ -43,6 +44,10 @@ env:
 jobs:
   build-publish:
     runs-on: ${{ inputs.Runner }}
+    # The caller must grant these too: a called workflow can't raise its own permissions.
+    permissions:
+      contents: read
+      id-token: write   # lets NuGet/login request a GitHub OIDC token
 
     steps:
       - name: Checkout
@@ -104,11 +109,21 @@ jobs:
           $nupkgDir = Join-Path $env:GITHUB_WORKSPACE "nupkg"
           msbuild ${{ inputs.ProjectName }} -t:Pack -p:Configuration=Release -p:Platform=AnyCPU -p:Version=${{ inputs.Version }} "-p:PackageOutputPath=$nupkgDir" -restore:false
 
+      # Trusted Publishing: exchange the GitHub OIDC token for a short-lived (1 hour) nuget.org API key.
+      # Done right before the push so the key can't expire mid-job.
+      - name: NuGet login (OIDC → temporary API key)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to NuGet
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           Get-ChildItem (Join-Path $env:GITHUB_WORKSPACE "nupkg") -Filter *.nupkg | ForEach-Object {
-            dotnet nuget push $_.FullName --api-key "${{ secrets.NUGET_API_KEY }}" --source $env:NUGET_SOURCE --skip-duplicate
+            dotnet nuget push $_.FullName --api-key "$env:NUGET_API_KEY" --source $env:NUGET_SOURCE --skip-duplicate
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
