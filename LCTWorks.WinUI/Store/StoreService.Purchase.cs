@@ -10,14 +10,13 @@ namespace LCTWorks.WinUI.Store;
 
 public sealed partial class StoreService
 {
+    private volatile StorePrice? _proPrice;
     private DateTimeOffset _purchaseGraceUntil = DateTimeOffset.MinValue;
-    private volatile string? _proPrice;
 
     /// <inheritdoc/>
-    public string? CachedProPrice => _proPrice;
+    public StorePrice? CachedProPrice => _proPrice;
 
-    /// <inheritdoc/>
-    public async Task<string?> GetProPriceAsync(bool refresh = false)
+    public async Task<StorePrice?> GetProPriceAsync(bool refresh = false)
     {
         if (!refresh && _proPrice != null)
         {
@@ -50,6 +49,13 @@ public sealed partial class StoreService
             _telemetryService?.LogAndTrackError(GetType(), ex);
             return _proPrice;
         }
+    }
+
+    /// <inheritdoc/>
+    public async Task<string?> GetProPriceStringAsync(bool refresh = false)
+    {
+        var storePrice = await GetProPriceAsync(refresh);
+        return StoreLicenseRules.FormatPriceWithCurrency(storePrice?.FormattedPrice, storePrice?.CurrencyCode);
     }
 
     /// <inheritdoc/>
@@ -109,11 +115,7 @@ public sealed partial class StoreService
         var storePrice = products?
             .FirstOrDefault(p => string.Equals(p.StoreId, _options.ProAddOnId, StringComparison.OrdinalIgnoreCase))?
             .Price;
-        var price = StoreLicenseRules.FormatPriceWithCurrency(storePrice?.FormattedPrice, storePrice?.CurrencyCode);
-        if (!string.IsNullOrWhiteSpace(price))
-        {
-            _proPrice = price;
-        }
+        _proPrice = storePrice;
     }
 
     /// <summary>
