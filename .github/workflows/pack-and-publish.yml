@@ -33,7 +33,7 @@ on:
         type: boolean
         default: false
     secrets:
-      # nuget.org profile name (not the email) of the account that owns the Trusted Publishing policy.
+      # nuget.org profile name (not the email) of the user who created the Trusted Publishing policy (not the org).
       NUGET_USER:
         required: true
 
@@ -120,10 +120,10 @@ jobs:
       - name: Push to NuGet
         shell: pwsh
         env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          NUGET_TEMP_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           Get-ChildItem (Join-Path $env:GITHUB_WORKSPACE "nupkg") -Filter *.nupkg | ForEach-Object {
-            dotnet nuget push $_.FullName --api-key "$env:NUGET_API_KEY" --source $env:NUGET_SOURCE --skip-duplicate
+            dotnet nuget push $_.FullName --api-key "$env:NUGET_TEMP_KEY" --source $env:NUGET_SOURCE --skip-duplicate
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 

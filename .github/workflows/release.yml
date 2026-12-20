@@ -17,8 +17,10 @@ name: Release NuGet packages
 # branch (i.e. a release/* branch), a PR back to the default branch is opened automatically.
 #
 # Publishing uses nuget.org Trusted Publishing (OIDC) instead of a stored API key. Setup:
-#   - Repo secret NUGET_USER = the nuget.org profile name (not email) that owns the policy.
-#   - nuget.org > Trusted Publishing policy: this repo's owner/name, Workflow File = release.yml.
+#   - Repo secret NUGET_USER = the nuget.org profile name (not email) of the user who CREATED the policy, not the org that owns it.
+#   - nuget.org > Trusted Publishing policy: Repository Owner = LCTWorks, Repository = LCTWorks-Toolkit,
+#     Workflow File = pack-and-publish.yml. nuget.org matches the workflow that runs the login step
+#     (the reusable one), not this caller (NuGet/NuGetGallery#11000).
 
 on:
   push:
